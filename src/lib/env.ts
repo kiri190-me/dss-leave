@@ -214,6 +214,44 @@ export const env = {
     return raw.replace(/\/+$/, "");
   },
 
+  /* ---------------------------------------------------------------- */
+  /* RF 이슈관리(dss-trouble)의 출장 일정 — 달력에 함께 그린다           */
+  /* ---------------------------------------------------------------- */
+
+  /**
+   * 출장 일정을 물으러 갈 곳(스킴 + 호스트 + 포트). 🔴 **없으면 null 이다 —
+   * 던지지 않는다.** 이 값이 빠졌다고 첫 화면(달력)이 500 이 되면 출장과 아무
+   * 상관없는 사람까지 휴가 달력을 잃는다(위 approvalsBaseUrl 과 같은 판단).
+   * 없으면 달력에 「통로가 설정되지 않았다」 한 줄이 서고 휴가·공휴일은 그대로
+   * 그려진다.
+   *
+   * 🔴 **`auto` 를 풀지 않는다.** SSO_ 값들은 상대가 포털 하나라 포트를 알고
+   * 풀 수 있었지만, 저 집은 **루프백에만 열려 있을 수 있다** — 로그인이 꺼져
+   * 있으면 설정이 0.0.0.0 이어도 127.0.0.1 로 내려서 연다(저쪽 server.js 의
+   * HOST_DOWNGRADED). 이 기계의 사내망 주소로 풀어 주면 **그 경우에만 조용히
+   * 안 되는** 주소가 된다. 반쯤 맞는 주소보다 아예 없는 편이 낫다.
+   *
+   * 🔵 모양이 아닌 값(http/https 로 시작하지 않는 것)은 없는 것으로 본다.
+   */
+  get tripsApiBaseUrl(): string | null {
+    const raw = process.env.TRIPS_API_BASE_URL?.trim();
+    if (!raw || !/^https?:\/\//i.test(raw)) return null;
+    return raw.replace(/\/+$/, "");
+  },
+
+  /**
+   * 그 통로의 자격(서버 둘이 나눠 가진 글자 하나). 🔴 **없으면 null — 던지지
+   * 않는다**(바로 위와 같은 까닭).
+   *
+   * 🔴 이름을 바꾸지 마라 — 내주는 쪽(dss-trouble)도 같은 이름으로 들고 있다.
+   * 🔴 어떤 로그·화면에도 찍지 않는다. 쓰는 자리는 lib/trips/client.ts 의
+   *    Authorization 머리말 한 곳뿐이다.
+   */
+  get tripsApiToken(): string | null {
+    const raw = process.env.TRIPS_API_TOKEN?.trim();
+    return raw ? raw : null;
+  },
+
   /**
    * 로그인 왕복 동안 state·nonce·PKCE 검증값을 나르는 쿠키(leave_sso_tx)의 서명 키.
    *

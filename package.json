@@ -33,6 +33,7 @@
     "test:approval-history": "tsx scripts/test-approval-history.ts",
     "test:approval-history-api": "tsx scripts/test-approval-history-api.ts",
     "test:calendar": "tsx scripts/test-calendar-width.ts",
+    "test:trips": "tsx scripts/test-trips.ts",
     "test:leave": "tsx scripts/test-leave-rules.ts",
     "test:workflow": "tsx scripts/test-workflow.ts"
   },
