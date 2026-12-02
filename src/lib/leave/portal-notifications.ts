@@ -313,7 +313,7 @@ export function ownNotificationSourceId(): string {
  *
  * 🔴 `sourceName` 은 **빈 문자열**이다. 묶음은 비어 있으면 시스템 이름을 아예
  * 그리지 않는다(NotificationBell 의 `hasSource`). 여기가 휴가이므로 자기 줄에
- * 「DSS 휴가 관리」를 적는 것은 보는 사람에게 군더더기다 — 남의 시스템 줄만
+ * 「DSS 휴가/외근 관리」를 적는 것은 보는 사람에게 군더더기다 — 남의 시스템 줄만
  * 이름이 붙고, 이름이 없는 줄이 곧 「여기 것」이 된다.
  *
  * 🔴 나머지 여섯 칸은 **손대지 않는다.** `href` 가 절대 주소인 것까지 그대로

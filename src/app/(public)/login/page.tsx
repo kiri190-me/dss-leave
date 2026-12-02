@@ -61,7 +61,7 @@ export default async function LoginPage({
     <div className="flex min-h-full items-center justify-center px-4 py-10">
       <div className="w-full max-w-md space-y-4">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">DSS 휴가 관리</h1>
+          <h1 className="text-xl font-semibold text-slate-900">DSS 휴가/외근 관리</h1>
           <p className="mt-1 text-sm text-slate-500">휴가 신청·결재와 남은 연차 확인</p>
         </div>
 

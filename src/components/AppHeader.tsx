@@ -449,7 +449,7 @@ export function AppHeader({
         </details>
 
         <Link href="/" className="flex items-baseline gap-2">
-          <span className="text-lg font-semibold tracking-tight text-slate-900">휴가 관리</span>
+          <span className="text-lg font-semibold tracking-tight text-slate-900">휴가/외근 관리</span>
           <span className="text-xs font-medium text-slate-400">DSS</span>
         </Link>
 

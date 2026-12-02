@@ -1,4 +1,4 @@
-# DSS 휴가 관리 — 설계 (초안)
+# DSS 휴가/외근 관리 — 설계 (초안)
 
 - 작성일: 2026-09-18
 - 근거: [REQUIREMENTS.md](./REQUIREMENTS.md)

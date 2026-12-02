@@ -139,7 +139,7 @@ check("① 3. 시스템 이름이 **눈으로 보이게** 적혀 있다 — 낭�
     assert.ok(!classes.includes(숨김), `🔴 제목이 ${숨김} 으로 숨겨졌다 — 이름이 눈에 보여야 통과다`);
   }
   assert.ok(!classes.some((c) => c.includes(":")), `제목에 화면 폭 조건이 붙었다(${제목[1]}) — 좁은 화면에서 사라질 수 있다`);
-  assert.ok(code.includes("tracking-tight text-slate-900\">휴가 관리</span>"), "제목 글자 「휴가 관리」가 사라졌다");
+  assert.ok(code.includes("tracking-tight text-slate-900\">휴가/외근 관리</span>"), "제목 글자 「휴가/외근 관리」가 사라졌다");
   assert.ok(at("tracking-tight") > at("</details>"), "제목이 ☰ 서랍 안으로 들어갔다");
 });
 

@@ -1,4 +1,4 @@
-# DSS 휴가 관리 전용 PostgreSQL (개발용. 운영은 NAS 의 Docker 다).
+# DSS 휴가/외근 관리 전용 PostgreSQL (개발용. 운영은 NAS 의 Docker 다).
 #
 # ⚠️ 반드시 `npm run db:up` 으로 띄운다.
 #   docker compose 는 .env 만 자동으로 읽고 .env.local 은 읽지 않는다. 그냥

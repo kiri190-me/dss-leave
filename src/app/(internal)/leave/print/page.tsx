@@ -256,7 +256,7 @@ export default async function PrintMyLeavePage({
         <p className="mt-4 text-[11px] leading-relaxed text-slate-500">
           * 일수는 주말·공휴일을 뺀 날수이며 반차는 0.5일입니다. 못 쓴 연차는 다음 입사 기념일 전날에 사라지고 넘어가지 않으며,
           못 쓴 여름휴가도 연차와 같이 그날 사라집니다.
-          <br />* DSS 휴가 관리 시스템에서 출력했습니다.
+          <br />* DSS 휴가/외근 관리 시스템에서 출력했습니다.
         </p>
       </article>
     </div>

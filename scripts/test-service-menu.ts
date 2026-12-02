@@ -43,7 +43,7 @@ function check(name: string, fn: () => void) {
 /** 포털이 ID 토큰의 dss_services 클레임에 싣는 모양 그대로. */
 const CLAIM = [
   { id: "dss-as", name: "A/S 관리", url: "http://192.168.1.10:3000", icon: "🔧" },
-  { id: "dss-leave", name: "휴가 관리", url: "http://192.168.1.10:3700" },
+  { id: "dss-leave", name: "휴가/외근 관리", url: "http://192.168.1.10:3700" },
   { id: "dss-improvements", name: "개선요청", url: "http://192.168.1.10:3500", icon: "💡" },
 ];
 
