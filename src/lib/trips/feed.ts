@@ -737,6 +737,24 @@ export function visibleTripBars(week: TripWeek | undefined): TripBar[] {
 }
 
 /**
+ * 막대 하나가 **이 주에서** 덮는 줄 수(= 납품 건수).
+ *
+ * 🔴 **왜 수를 적어야 하나**(2026-12-02 사용자 지적): tripRunKey 가 갈래·거래처·
+ * 납품자만 보므로 **같은 날 같은 거래처에 두 대를 넣으면 한 막대**가 된다. 그러면
+ * 오른쪽 기둥은 「출장 3건」인데 달력에는 **막대가 둘**이라 수가 어긋나 보인다.
+ * 🔵 묶음 자체는 그대로 둔다 — 「연이어 며칠이면 한 덩어리로」가 쓰는 분의 요청이다.
+ *    대신 **막대에 건수를 적어** 합이 몇인지 글자로 보이게 한다.
+ *
+ * 🔴 주 경계에서 잘린 막대는 **그 주의 몫만** 센다 — 막대가 주마다 따로 서기
+ * 때문이다. 한 막대에 전체 수를 적으면 두 주에 같은 수가 두 번 적혀 더 늘어 보인다.
+ */
+export function tripBarRowCount(bar: Pick<TripBar, "rowCountByDay">): number {
+  let n = 0;
+  for (const day of Object.keys(bar.rowCountByDay)) n += bar.rowCountByDay[day] ?? 0;
+  return n;
+}
+
+/**
  * 그 날 칸에 적을 **접힌 줄 수**. 상한을 넘어 안 그려진 막대들이 그날 덮고 있는
  * 줄을 센다.
  *

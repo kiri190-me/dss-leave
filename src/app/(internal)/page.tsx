@@ -32,6 +32,7 @@ import {
   delivererLabel,
   hiddenTripCountOn,
   tripBarClass,
+  tripBarRowCount,
   tripBarStyle,
   tripColor,
   tripDetailLines,
@@ -327,15 +328,25 @@ export default async function CalendarPage({
                           여기 className 에는 **화면 폭 조건이 둘뿐**이고 둘 다 이미
                           달력이 쓰던 것이다(test-calendar-width.ts 의 ⑤ 목록).
                         */}
-                        {bars.map((bar) => (
-                          <span
-                            key={bar.key}
-                            style={tripBarStyle(bar, lanes)}
-                            className={`pointer-events-none absolute truncate border px-1 text-[11px] font-medium leading-4 md:px-1.5 md:text-xs ${tripBarClass(bar)}`}
-                          >
-                            {bar.text}
-                          </span>
-                        ))}
+                        {bars.map((bar) => {
+                          // 🔴 **건수는 이름 뒤에 그냥 붙이면 안 보인다** — 이름이 이미
+                          //    잘리고 있어서(㈜아이씨디 · 허대리…) 뒤에 두면 영영 가려진다.
+                          //    그래서 **이름만 줄이고 건수는 안 줄이는** 두 겹으로 짠다.
+                          const barRows = tripBarRowCount(bar);
+                          return (
+                            <span
+                              key={bar.key}
+                              style={tripBarStyle(bar, lanes)}
+                              /* 🔴 truncate 를 바깥에서 뗐다 — flex 안에서는 자식이 줄인다.
+                                 바깥은 overflow-hidden·whitespace-nowrap 만 맡는다. */
+                              className={`pointer-events-none absolute flex items-center overflow-hidden whitespace-nowrap border px-1 text-[11px] font-medium leading-4 md:px-1.5 md:text-xs ${tripBarClass(bar)}`}
+                            >
+                              {/* 🔴 min-w-0 이 없으면 flex 칸이 안 줄어 truncate 가 안 듣는다 */}
+                              <span className="min-w-0 flex-1 truncate">{bar.text}</span>
+                              {barRows > 1 && <span className="ml-1 shrink-0">{barRows}건</span>}
+                            </span>
+                          );
+                        })}
                       </td>
                     );
                   })}

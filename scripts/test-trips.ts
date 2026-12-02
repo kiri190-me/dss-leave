@@ -54,6 +54,7 @@ import {
   dateLabel,
   delivererLabel,
   hiddenTripCountOn,
+  tripBarRowCount,
   normalizeTripRow,
   readTripsPayload,
   tripBarClass,
@@ -551,6 +552,45 @@ async function main() {
     assert.deepEqual(bars.map((b) => b.lane).sort(), [0, 1]);
   });
 
+  check("⑤ 🔴 **묶인 막대는 건수를 적는다** — 오른쪽 기둥의 「출장 n건」과 수가 맞아야 한다", () => {
+    // 🔴 2026-12-02 운영에서 쓰는 분이 짚은 자리: 오른쪽은 「출장 3건」인데 달력에는
+    //    막대가 둘이었다(같은 거래처·같은 납품자 두 대가 한 막대로 묶여서).
+    const day = "2026-12-03"; // 🔵 RF_ROW 의 기본 날짜. 운영 사례는 12/2 였고 날짜는 상관없다.
+    const rows = [
+      trip({ ...RF_ROW, id: "a", serial: "SN-001" }),
+      trip({ ...RF_ROW, id: "b", serial: "SN-002" }), // 같은 거래처·납품자 → 같은 막대
+      trip({ ...RF_ROW, id: "c", customer: "주성엔지니어링(주)" }),
+    ];
+    const bars = barsOn(rows, day);
+    assert.equal(bars.length, 2, "막대 수가 틀렸다 — 이 시험의 전제다(3건이 2막대)");
+    const counts = bars.map(tripBarRowCount).sort();
+    assert.deepEqual(counts, [1, 2], "막대가 덮는 건수를 안 센다");
+    assert.equal(
+      counts.reduce((a, b) => a + b, 0),
+      rows.length,
+      "🔴 막대들의 건수 합이 실제 줄 수와 다르다 — 오른쪽 기둥과 어긋나 보인다",
+    );
+  });
+
+  check("⑤ 🔴 건수는 **그 주의 몫만** 세고, 1건이면 화면이 **안 적는다**", () => {
+    // 🔵 하루짜리가 연달아도 한 막대다(⑨ 의 (나)) — 그 막대의 건수는 날마다의 합이다.
+    const rows = ["2026-12-01", "2026-12-02", "2026-12-03"].map((date, i) =>
+      trip({ ...RF_ROW, id: `d${i}`, date, endDate: "" }),
+    );
+    const week = weekOf(rows, "2026-12-02");
+    assert.equal(week?.bars.length, 1, "막대가 하나로 안 묶였다 — 이 시험의 전제다");
+    assert.equal(tripBarRowCount(week!.bars[0]), 3, "날마다의 줄을 다 안 센다");
+
+    // 🔴 한 건뿐인 막대에는 수를 안 적는다 — 「1건」이 모든 막대에 붙으면 글자만 먹는다.
+    const one = barsOn([trip({ ...RF_ROW, id: "only" })], "2026-12-03");
+    assert.equal(tripBarRowCount(one[0]), 1);
+    assert.ok(page.includes("barRows > 1 &&"), "🔴 화면이 1건일 때도 수를 적는다");
+    assert.ok(page.includes("{barRows}건"), "화면이 건수를 안 그린다");
+    // 🔴 이름 뒤에 그냥 붙이면 이미 잘리는 글자에 가려 영영 안 보인다 — 두 겹이어야 한다.
+    assert.ok(page.includes('className="min-w-0 flex-1 truncate"'), "🔴 이름 쪽이 줄어들지 않는다");
+    assert.ok(page.includes('className="ml-1 shrink-0"'), "🔴 건수 쪽이 함께 줄어든다 — 가려진다");
+  });
+
   check("⑤ 🔴 레인 상한을 넘으면 **안 그리고 「+n건 더」**로 센다", () => {
     const day = "2026-12-03";
     const rows = ["가나", "다라", "마바", "사아", "사아"].map((customer, i) =>
@@ -588,9 +628,18 @@ async function main() {
       .sort();
     // 🔴 달력이 이미 쓰던 둘뿐이다(test-calendar-width.ts 의 ⑤ 목록에 든 것).
     assert.deepEqual(조건, ["md:px-1.5", "md:text-xs"]);
-    for (const must of ["truncate", "absolute", "pointer-events-none"]) {
+    // 🔴 **truncate 가 바깥에서 안쪽으로 옮겨 갔다**(2026-12-02). 막대가 두 겹이 된
+    //    까닭은 건수(「2건」)를 이름과 **함께 줄이면 안 되기** 때문이다 — 이름이 이미
+    //    잘리고 있어서 뒤에 붙인 수가 영영 안 보였다.
+    //    🔵 그래서 **검사를 줄이지 않고 셋으로 나눴다**: 바깥이 넘침을 막고(둘),
+    //       안쪽 이름 칸이 말줄임을 맡는다(하나). 하나라도 빠지면 글자가 막대를 넘는다.
+    for (const must of ["overflow-hidden", "whitespace-nowrap", "absolute", "pointer-events-none"]) {
       assert.ok(막대클래스.includes(must), `막대에 ${must} 가 없다`);
     }
+    assert.ok(
+      page.includes('className="min-w-0 flex-1 truncate"'),
+      "🔴 이름 칸의 truncate 가 사라졌다 — 긴 거래처 이름이 막대 밖으로 넘친다",
+    );
     // 색·모서리·자리 셈 어디에도 화면 폭 조건이 없어야 한다(거기 넣으면 위 검사를 비켜 간다)
     for (const cls of [TRIP_CHIP, TRIP_OVERSEAS_CHIP, tripBarClass({ isOverseas: true, isStart: true, isEnd: false })]) {
       assert.ok(!/(?:sm|md|lg|xl|2xl):/.test(cls), `색·모서리에 화면 폭 조건이 들어왔다: ${cls}`);
